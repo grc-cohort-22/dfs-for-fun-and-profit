@@ -49,7 +49,23 @@ public class Practice {
    * @return A set containing all reachable vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> reachable(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> visited = new HashSet<>();
+
+    if (vertex == null) return visited;
+
+    reachableHelper(vertex, visited);
+
+    return visited;
+  }
+
+  public <T> void reachableHelper(Vertex<T> current, Set<Vertex<T>> visited) {
+    if (visited.contains(current)) return;
+
+    visited.add(current);
+
+    for (Vertex<T> neighbor : current.neighbors) {
+      reachableHelper(neighbor, visited);
+    }
   }
 
   /**
