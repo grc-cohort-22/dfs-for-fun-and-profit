@@ -156,12 +156,13 @@ public class Practice {
    * @param vertex The starting vertex
    * @return true if all reachable vertices hold odd values, false otherwise
    */
-  public boolean allOdd(Vertex<Integer> vertex){
+  public boolean allOdd(Vertex<Integer> vertex) {
     return allOdd(vertex, new HashSet<>());
   }
 
   private boolean allOdd(Vertex<Integer> vertex, Set<Vertex<Integer>> visited) {
-    if (vertex == null) return true;
+    if (vertex == null)
+      return true;
 
     visited.add(vertex);
 
@@ -196,7 +197,35 @@ public class Practice {
    * @return True if a strictly increasing path exists, false otherwise.
    * @throws NullPointerException if either start or end is null.
    */
+
   public boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end) {
+    return hasStrictlyIncreasingPath(start, end, new HashSet<>());
+  }
+
+  private boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end, Set<Vertex<Integer>> visited) {
+    if (start == null || end == null) {
+      throw new NullPointerException();
+    }
+    if (visited.contains(start)) {
+      return false;
+    }
+
+    if (start.equals(end)) {
+      return true;
+    }
+    visited.add(start);
+
+    if (start.neighbors != null) {
+
+      for (Vertex<Integer> neighbor : start.neighbors) {
+        if (!visited.contains(neighbor) && neighbor.data > start.data) {
+          if (hasStrictlyIncreasingPath(neighbor, end, visited)) {
+            return true;
+          }
+        }
+      }
+    }
+
     return false;
   }
 }
