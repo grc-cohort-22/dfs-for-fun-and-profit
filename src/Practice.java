@@ -89,8 +89,10 @@ public class Practice {
   }
 
   private int max(Vertex<Integer> vertex, Set<Vertex<Integer>> visited) {
-    if (vertex == null) return Integer.MIN_VALUE;
-    if (visited.contains(vertex)) return Integer.MIN_VALUE;
+    if (vertex == null)
+      return Integer.MIN_VALUE;
+    if (visited.contains(vertex))
+      return Integer.MIN_VALUE;
 
     visited.add(vertex);
 
@@ -116,7 +118,31 @@ public class Practice {
    *         vertex is null.
    */
   public <T> Set<Vertex<T>> leaves(Vertex<T> vertex) {
-    return null;
+
+    return leaves(vertex, new HashSet<>(), new HashSet<>());
+
+  }
+
+  private <T> Set<Vertex<T>> leaves(Vertex<T> vertex, Set<Vertex<T>> leaves, Set<Vertex<T>> visited) {
+
+    if (vertex == null || visited.contains(vertex)) {
+      return leaves;
+    }
+
+    visited.add(vertex);
+
+    if (vertex.neighbors == null || vertex.neighbors.isEmpty()) {
+
+      leaves.add(vertex);
+      return leaves;
+
+    }
+
+    for (Vertex<T> neighbor : vertex.neighbors) {
+      leaves(neighbor, leaves, visited);
+    }
+
+    return leaves;
   }
 
   /**
