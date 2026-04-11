@@ -156,7 +156,24 @@ public class Practice {
    * @param vertex The starting vertex
    * @return true if all reachable vertices hold odd values, false otherwise
    */
-  public boolean allOdd(Vertex<Integer> vertex) {
+  public boolean allOdd(Vertex<Integer> vertex){
+    return allOdd(vertex, new HashSet<>());
+  }
+
+  private boolean allOdd(Vertex<Integer> vertex, Set<Integer> visited) {
+    if (vertex == null) return true;
+
+    int odd = vertex.data;
+
+    if (odd % 2 == 0) {
+      return false;
+    }
+
+    visited.add(odd);
+
+    for (Vertex<Integer> neighbor : vertex.neighbors) {
+      allOdd(neighbor, visited);
+    }
     return true;
   }
 
