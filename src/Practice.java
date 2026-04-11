@@ -84,7 +84,23 @@ public class Practice {
    *         vertex is null.
    */
   public int max(Vertex<Integer> vertex) {
-    return -1;
+    Set<Vertex<Integer>> visited = new HashSet<>();
+    return max(vertex, visited);
+  }
+
+  private int max(Vertex<Integer> vertex, Set<Vertex<Integer>> visited) {
+    if (vertex == null) return Integer.MIN_VALUE;
+    if (visited.contains(vertex)) return Integer.MIN_VALUE;
+
+    visited.add(vertex);
+
+    int max = vertex.data;
+
+    for (Vertex<Integer> neighbor : vertex.neighbors) {
+      int neighborMax = max(neighbor, visited);
+      max = Math.max(max, neighborMax);
+    }
+    return max;
   }
 
   /**
