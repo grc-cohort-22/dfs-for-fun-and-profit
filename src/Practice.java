@@ -1,3 +1,5 @@
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -18,6 +20,17 @@ public class Practice {
    * @param vertex The starting vertex for the traversal.
    */
   public <T> void printVertexVals(Vertex<T> vertex) {
+    Set<Vertex<T>> seen = new HashSet<>();
+    printVertexVals(vertex, seen);
+  }
+
+  public <T> void printVertexVals(Vertex<T> vertex, Set<Vertex<T>> seen){
+    if (vertex == null || seen.contains(vertex)) return;
+    seen.add(vertex);
+    System.out.println(vertex.data);
+    for (Vertex<T> nodeVertex : vertex.neighbors){
+      printVertexVals(nodeVertex, seen);
+    }
   }
 
   /**
@@ -30,7 +43,22 @@ public class Practice {
    * @return A set containing all reachable vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> reachable(Vertex<T> vertex) {
-    return null;
+   Set<Vertex<T>> seen = new HashSet<>();
+    reachable(vertex, seen);
+
+    return seen;
+  }
+
+  public <T> void reachable(Vertex<T> vertex, Set<Vertex<T>> seen){
+    if (vertex == null || seen.contains(vertex)) return;
+
+    seen.add(vertex);
+
+
+    for (Vertex<T> nodeVertex : vertex.neighbors ) {
+        reachable(nodeVertex, seen);
+    }
+
   }
 
   /**
@@ -43,7 +71,20 @@ public class Practice {
    * @return The maximum value of any reachable vertex, or Integer.MIN_VALUE if vertex is null.
    */
   public int max(Vertex<Integer> vertex) {
-    return -1;
+    Set<Vertex<Integer>> seen = new HashSet<>();
+    return max(vertex, seen);
+  }
+
+  public int max(Vertex<Integer> vertex, Set<Vertex<Integer>> seen){
+    if (vertex == null || seen.contains(vertex)) return Integer.MIN_VALUE;
+    seen.add(vertex);
+
+    int max = vertex.data;
+    for (Vertex<Integer> nodeVertex : vertex.neighbors){
+      max = Math.max(max(nodeVertex, seen), max);
+    }
+
+    return max;
   }
 
   /**
@@ -58,7 +99,28 @@ public class Practice {
    * @return A set containing all reachable leaf vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> leaves(Vertex<T> vertex) {
-    return null;
+     Set<Vertex<T>> seen = new HashSet<>();
+     Set<Vertex<T>> leaves = new HashSet<>();
+    leaves(vertex, seen, leaves);
+
+    return leaves;
+  }
+
+   public <T> void leaves(Vertex<T> vertex,  Set<Vertex<T>> seen, Set<Vertex<T>> leaves) {
+    if(vertex == null || seen.contains(vertex)) return;
+
+    List<Vertex<T>> vertexList = vertex.neighbors;
+
+    seen.add(vertex);
+
+    if(vertexList.isEmpty()){
+      leaves.add(vertex);
+    }
+
+    for(Vertex<T> nodeVertex : vertexList){
+      leaves(nodeVertex, seen, leaves);
+    }
+
   }
 
 
@@ -73,7 +135,19 @@ public class Practice {
    * @return true if all reachable vertices hold odd values, false otherwise
    */
   public boolean allOdd(Vertex<Integer> vertex) {
-    return true;
+    Set<Vertex<Integer>> seen = new HashSet<>();
+
+    return allOdd(vertex, seen);
+  }
+
+  public boolean allOdd(Vertex<Integer> vertex, Set<Vertex<Integer>> seen){
+    if (vertex == null || seen.contains(vertex)) return true;
+    seen.add(vertex);
+    boolean flag = vertex.data % 2 != 0;
+    for (Vertex<Integer> neighbor : vertex.neighbors){
+      flag = flag && allOdd(neighbor, seen);
+    }
+    return flag;
   }
 
   /**
@@ -91,6 +165,30 @@ public class Practice {
    * @throws NullPointerException if either start or end is null.
    */
   public boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end) {
+    if(start == null || end == null){
+      throw new NullPointerException("Start or end cannot be null");
+    }
+    Set<Vertex<Integer>> seen = new HashSet<>();
+    return hasStrictlyIncreasingPath(start, end, seen);
+  }
+  
+  private boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end, Set<Vertex<Integer>> seen) {
+    if (start.equals(end)) {
+        return true;
+    }
+    
+   seen.add(start);
+
+    for (Vertex<Integer> neighbor : start.neighbors) {
+        if (!seen.contains(neighbor) && neighbor.data > start.data) {
+            
+            if (hasStrictlyIncreasingPath(neighbor, end, seen)) {
+                return true;
+            }
+        }
+    }
+
     return false;
   }
+
 }
