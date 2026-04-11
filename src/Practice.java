@@ -160,8 +160,10 @@ public class Practice {
     return allOdd(vertex, new HashSet<>());
   }
 
-  private boolean allOdd(Vertex<Integer> vertex, Set<Integer> visited) {
+  private boolean allOdd(Vertex<Integer> vertex, Set<Vertex<Integer>> visited) {
     if (vertex == null) return true;
+
+    visited.add(vertex);
 
     int odd = vertex.data;
 
@@ -169,11 +171,12 @@ public class Practice {
       return false;
     }
 
-    visited.add(odd);
-
     for (Vertex<Integer> neighbor : vertex.neighbors) {
-      allOdd(neighbor, visited);
+      if (!allOdd(neighbor, visited)) {
+        return false;
+      }
     }
+
     return true;
   }
 
