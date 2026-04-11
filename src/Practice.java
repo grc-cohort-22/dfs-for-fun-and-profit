@@ -1,3 +1,5 @@
+import java.lang.classfile.attribute.StackMapFrameInfo.VerificationTypeInfo;
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -18,7 +20,24 @@ public class Practice {
    * @param vertex The starting vertex for the traversal.
    */
   public <T> void printVertexVals(Vertex<T> vertex) {
+    Set<Vertex<T>> visited = new HashSet<>();
+    printVertexVals(vertex, visited);
   }
+
+  private <T> void printVertexVals(Vertex<T> vertex, Set<Vertex<T>> seen){
+    if(vertex == null || seen.contains(vertex)){
+      return;
+    }
+
+    seen.add(vertex);
+
+    System.out.println(vertex.data);
+    
+    for(Vertex<T> vert : vertex.neighbors){
+      printVertexVals(vert, seen);
+    }
+  }
+
 
   /**
    * Returns a set of all vertices reachable from the given starting vertex,
@@ -30,7 +49,23 @@ public class Practice {
    * @return A set containing all reachable vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> reachable(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> visited = new HashSet<>();
+    return reachable(vertex, visited);
+  }
+
+    private <T> Set<Vertex<T>> reachable(Vertex<T> vertex, Set<Vertex<T>> seen){
+    if(vertex == null || seen.contains(vertex)){
+      return new HashSet<>();
+    }
+
+    seen.add(vertex);
+
+    System.out.println(vertex.data);
+    
+    for(Vertex<T> vert : vertex.neighbors){
+      reachable(vert, seen);
+    }
+    return seen;
   }
 
   /**
@@ -43,7 +78,24 @@ public class Practice {
    * @return The maximum value of any reachable vertex, or Integer.MIN_VALUE if vertex is null.
    */
   public int max(Vertex<Integer> vertex) {
-    return -1;
+    return max(vertex, new HashSet<>());
+  }
+
+  private int max(Vertex<Integer> vertex, Set<Vertex<Integer>> seen){
+    if(vertex == null || seen.contains(vertex)){
+      return Integer.MIN_VALUE;
+    }
+
+    seen.add(vertex);
+    int best = vertex.data;
+
+    for(Vertex<Integer> vert : vertex.neighbors){
+      if(vert.data > best){
+        best = max(vert, seen);
+      }
+    }
+
+    return best;
   }
 
   /**
@@ -58,8 +110,26 @@ public class Practice {
    * @return A set containing all reachable leaf vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> leaves(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> leaveSet = new HashSet<>();
+    return leaves(vertex, new HashSet<>(), leaveSet);
   }
+
+  private <T> Set<Vertex<T>> leaves(Vertex<T> vertex, Set<Vertex<T>> seen, Set<Vertex<T>> leaveSet) {
+    if (vertex == null || seen.contains(vertex)) return new HashSet<>();
+    if (vertex.neighbors.size() == 0) leaveSet.add(vertex);
+
+    seen.add(vertex);
+
+    for (Vertex<T> leave : vertex.neighbors) {
+      if (leave.neighbors.size() == 0) {
+        leaveSet.add(leave);
+      }
+      leaves(leave, seen, leaveSet);
+    }
+
+    return leaveSet;
+  }
+
 
 
   /**
@@ -73,8 +143,30 @@ public class Practice {
    * @return true if all reachable vertices hold odd values, false otherwise
    */
   public boolean allOdd(Vertex<Integer> vertex) {
+    return allOdd(vertex, new HashSet<>());
+  }
+
+  public boolean allOdd(Vertex<Integer> vertex, Set<Vertex<Integer>> seen){
+    if(vertex == null || seen.contains(vertex)){
+      return true;
+    }
+
+    seen.add(vertex);
+
+    if(vertex.data % 2 == 0){
+      return false;
+    }
+
+    for(Vertex<Integer> vert : vertex.neighbors){
+      if(allOdd(vert, seen) == false){
+        return false;
+      }
+    }
+
     return true;
   }
+
+
 
   /**
    * Determines whether there exists a strictly increasing path from the given start vertex
@@ -91,6 +183,33 @@ public class Practice {
    * @throws NullPointerException if either start or end is null.
    */
   public boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end) {
+    if (start == null || end == null) {
+      throw new NullPointerException("Start or end is null");
+    }
+    return hasStrictlyIncreasingPath(start, end, new HashSet<>(), Integer.MIN_VALUE);
+  }
+
+  private boolean hasStrictlyIncreasingPath(Vertex<Integer> current, Vertex<Integer> end, Set<Vertex<Integer>> seen, int prev) {
+    if (current == null || seen.contains(current)) {
+      return false;
+    }
+
+    if (current.data <= prev) {
+      return false;
+    }
+
+    if (current == end) {
+      return true;
+    }
+
+    seen.add(current);
+
+    for (Vertex<Integer> next : current.neighbors) {
+      if (hasStrictlyIncreasingPath(next, end, seen, current.data)) {
+        return true;
+      }
+    }
+
     return false;
   }
 }
