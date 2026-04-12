@@ -149,7 +149,26 @@ public class Practice {
    * @return true if all reachable vertices hold odd values, false otherwise
    */
   public boolean allOdd(Vertex<Integer> vertex) {
+    Set<Vertex<Integer>> set = allOddHelper(vertex, new HashSet<>());
+
+    for (Vertex<Integer> number : set) {
+      if(number.data % 2 == 0){
+        return false;
+      }
+    }
     return true;
+  }
+
+    private  Set<Vertex<Integer>>  allOddHelper(Vertex<Integer> vertex, Set<Vertex<Integer>> set){
+    if(set.contains(vertex)) return new HashSet<>();
+
+    set.add(vertex);
+
+    for(Vertex<Integer> neighbor : vertex.neighbors){
+      allOddHelper(neighbor, set);
+    }
+
+    return set;
   }
 
   /**
