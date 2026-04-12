@@ -24,7 +24,7 @@ public class Practice {
     printVertexValsHelper(vertex, set);
   }
 
-  public<T> void printVertexValsHelper(Vertex<T> vertex, Set<Vertex<T>> set){
+  private <T> void printVertexValsHelper(Vertex<T> vertex, Set<Vertex<T>> set){
     if(vertex == null) return;
     if(set.contains(vertex)) return;
 
@@ -78,7 +78,26 @@ public class Practice {
    * @return The maximum value of any reachable vertex, or Integer.MIN_VALUE if vertex is null.
    */
   public int max(Vertex<Integer> vertex) {
-    return -1;
+    if(vertex == null) return Integer.MIN_VALUE;
+    Set<Vertex<Integer>> set = maxHelper(vertex, new HashSet<>());
+
+    int max = Integer.MIN_VALUE;
+    for (Vertex<Integer> neighbor : set) {
+      if( neighbor.data > max){
+        max = neighbor.data;
+      }
+    }
+
+    return max;
+  }
+    private static Set<Vertex<Integer>> maxHelper(Vertex<Integer> vertex, Set<Vertex<Integer>> set){
+    if(set.contains(vertex)) return new HashSet<>();
+    set.add(vertex);
+
+    for(Vertex<Integer> neighbor : vertex.neighbors){
+      maxHelper(neighbor, set);
+    }
+    return set;
   }
 
   /**
