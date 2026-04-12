@@ -1,3 +1,4 @@
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -18,6 +19,17 @@ public class Practice {
    * @param vertex The starting vertex for the traversal.
    */
   public <T> void printVertexVals(Vertex<T> vertex) {
+    Set<Vertex<T>> visited = new HashSet<>();
+    printVertexVals(vertex, visited);
+  }
+  
+  private static <T> void printVertexVals(Vertex<T> current, Set<Vertex<T>> visited) {
+    if (current == null) return;
+    System.out.println(current.data);
+    visited.add(current);
+    for (Vertex<T> neighbor : current.neighbors) {
+      if (!visited.contains(neighbor)) printVertexVals(neighbor, visited);
+    }
   }
 
   /**
@@ -30,7 +42,19 @@ public class Practice {
    * @return A set containing all reachable vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> reachable(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> visited = new HashSet<>();
+    reachable(vertex, visited);
+    return visited;
+  }
+
+  private <T> void reachable(Vertex<T> current, Set<Vertex<T>> visited) {
+    if (current == null || visited.contains(current)) return;
+
+    visited.add(current);
+
+    for (Vertex<T> neighbor : current.neighbors) {
+      printVertexVals(neighbor, visited);
+    }
   }
 
   /**
@@ -43,7 +67,20 @@ public class Practice {
    * @return The maximum value of any reachable vertex, or Integer.MIN_VALUE if vertex is null.
    */
   public int max(Vertex<Integer> vertex) {
-    return -1;
+    return max(vertex, new HashSet<>());
+  }
+  
+  private static int max(Vertex<Integer> vertex, Set<Vertex<Integer>> visited) {
+    if (vertex == null || visited.contains(vertex)) return Integer.MIN_VALUE;
+    visited.add(vertex);
+    int max = Integer.MIN_VALUE;
+    if (max < vertex.data) max = vertex.data;
+    for (Vertex<Integer> neighbor : vertex.neighbors) {
+      int x = max(neighbor, visited);
+      if(max < x)
+        max = x;
+    }
+    return max;
   }
 
   /**
@@ -58,7 +95,29 @@ public class Practice {
    * @return A set containing all reachable leaf vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> leaves(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> leaves = new HashSet<>();
+    if(vertex == null) {
+      return leaves;
+    }
+    leaves(vertex, new HashSet<>(), leaves);
+    return leaves;
+  }
+
+  private <T> void leaves(Vertex<T> vertex, Set<Vertex<T>> visited, Set<Vertex<T>> leaves) {
+    if(visited.contains(vertex)) {
+      return;
+    }
+
+    visited.add(vertex);
+
+    if(vertex.neighbors == null || vertex.neighbors.size() == 0) {
+      leaves.add(vertex);
+      return;
+    }
+
+    for(Vertex<T> neighbor : vertex.neighbors) {
+      leaves(neighbor, visited, leaves);
+    }
   }
 
 
@@ -73,6 +132,16 @@ public class Practice {
    * @return true if all reachable vertices hold odd values, false otherwise
    */
   public boolean allOdd(Vertex<Integer> vertex) {
+      return allOdd(vertex, new HashSet<>());
+    }
+
+  private boolean allOdd(Vertex<Integer> vertex, Set<Vertex<Integer>> visited) {
+    if (vertex == null || visited.contains(vertex)) return true;
+    if(vertex.data % 2 == 0) return false;
+    for(Vertex<Integer> neighbor : vertex.neighbors) {
+      visited.add(neighbor);
+      if (!allOdd(neighbor)) return false;
+    }
     return true;
   }
 
@@ -91,6 +160,26 @@ public class Practice {
    * @throws NullPointerException if either start or end is null.
    */
   public boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end) {
+    return hasStrictlyIncreasingPath(start, end, new HashSet<>());
+  }
+
+  private boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end, Set<Vertex<Integer>> visited) {
+    if(start == null || end == null) {
+      throw new NullPointerException();
+    }
+
+    if(start.equals(end)) return true;
+
+    visited.add(start);
+
+    for(Vertex<Integer> neighbor : start.neighbors) {
+      if(!visited.contains(neighbor) && neighbor.data > start.data) {
+        if(hasStrictlyIncreasingPath(neighbor, end, visited)) {
+          return true;
+        }
+      }
+    }
+    
     return false;
   }
 }
