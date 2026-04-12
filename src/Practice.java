@@ -112,7 +112,29 @@ public class Practice {
    * @return A set containing all reachable leaf vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> leaves(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> visited = new HashSet<>();
+    Set<Vertex<T>> leaves = new HashSet<>();
+
+    if (vertex == null) return new HashSet<>();
+
+    leavesHelper(vertex, visited, leaves);
+
+    return leaves;
+  }
+
+  public <T> void leavesHelper(Vertex<T> current, Set<Vertex<T>> visited, Set<Vertex<T>> leaves) {
+    if (visited.contains(current)) return;
+
+    visited.add(current);
+
+    if (current.neighbors.isEmpty()) {
+      leaves.add(current);
+    }
+    
+    for(Vertex<T> neighbor : current.neighbors) {
+      leavesHelper(neighbor, visited, leaves);
+    }  
+
   }
 
 
