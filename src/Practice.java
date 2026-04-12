@@ -1,3 +1,4 @@
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -18,6 +19,24 @@ public class Practice {
    * @param vertex The starting vertex for the traversal.
    */
   public <T> void printVertexVals(Vertex<T> vertex) {
+    Set<Vertex<T>> set = new HashSet<>();
+
+    printVertexValsHelper(vertex, set);
+  }
+
+  private <T> void printVertexValsHelper(Vertex<T> vertex, Set<Vertex<T>> set){
+    if(vertex == null) return;
+    if(set.contains(vertex)) return;
+
+    set.add(vertex);
+
+    System.out.println(vertex.data);
+
+    for(Vertex<T> neighbor : vertex.neighbors){
+      printVertexValsHelper(neighbor, set);
+    }
+    
+
   }
 
   /**
@@ -30,7 +49,23 @@ public class Practice {
    * @return A set containing all reachable vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> reachable(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> visited = new HashSet<>();
+
+    if (vertex == null) return visited;
+
+    reachableHelper(vertex, visited);
+
+    return visited;
+  }
+
+  public <T> void reachableHelper(Vertex<T> current, Set<Vertex<T>> visited) {
+    if (visited.contains(current)) return;
+
+    visited.add(current);
+
+    for (Vertex<T> neighbor : current.neighbors) {
+      reachableHelper(neighbor, visited);
+    }
   }
 
   /**
@@ -43,7 +78,26 @@ public class Practice {
    * @return The maximum value of any reachable vertex, or Integer.MIN_VALUE if vertex is null.
    */
   public int max(Vertex<Integer> vertex) {
-    return -1;
+    if(vertex == null) return Integer.MIN_VALUE;
+    Set<Vertex<Integer>> set = maxHelper(vertex, new HashSet<>());
+
+    int max = Integer.MIN_VALUE;
+    for (Vertex<Integer> neighbor : set) {
+      if( neighbor.data > max){
+        max = neighbor.data;
+      }
+    }
+
+    return max;
+  }
+    private static Set<Vertex<Integer>> maxHelper(Vertex<Integer> vertex, Set<Vertex<Integer>> set){
+    if(set.contains(vertex)) return new HashSet<>();
+    set.add(vertex);
+
+    for(Vertex<Integer> neighbor : vertex.neighbors){
+      maxHelper(neighbor, set);
+    }
+    return set;
   }
 
   /**
@@ -58,7 +112,29 @@ public class Practice {
    * @return A set containing all reachable leaf vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> leaves(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> visited = new HashSet<>();
+    Set<Vertex<T>> leaves = new HashSet<>();
+
+    if (vertex == null) return new HashSet<>();
+
+    leavesHelper(vertex, visited, leaves);
+
+    return leaves;
+  }
+
+  public <T> void leavesHelper(Vertex<T> current, Set<Vertex<T>> visited, Set<Vertex<T>> leaves) {
+    if (visited.contains(current)) return;
+
+    visited.add(current);
+
+    if (current.neighbors.isEmpty()) {
+      leaves.add(current);
+    }
+    
+    for(Vertex<T> neighbor : current.neighbors) {
+      leavesHelper(neighbor, visited, leaves);
+    }  
+
   }
 
 
@@ -73,7 +149,26 @@ public class Practice {
    * @return true if all reachable vertices hold odd values, false otherwise
    */
   public boolean allOdd(Vertex<Integer> vertex) {
+    Set<Vertex<Integer>> set = allOddHelper(vertex, new HashSet<>());
+
+    for (Vertex<Integer> number : set) {
+      if(number.data % 2 == 0){
+        return false;
+      }
+    }
     return true;
+  }
+
+    private  Set<Vertex<Integer>>  allOddHelper(Vertex<Integer> vertex, Set<Vertex<Integer>> set){
+    if(set.contains(vertex)) return new HashSet<>();
+
+    set.add(vertex);
+
+    for(Vertex<Integer> neighbor : vertex.neighbors){
+      allOddHelper(neighbor, set);
+    }
+
+    return set;
   }
 
   /**
@@ -91,6 +186,25 @@ public class Practice {
    * @throws NullPointerException if either start or end is null.
    */
   public boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end) {
+    if (start == null || end == null) throw new NullPointerException();
+
+    Set<Vertex<Integer>> visited = new HashSet<>();
+
+    return hasStrictlyIncreasingPathHelper(start, end, visited);
+  }
+
+  public boolean hasStrictlyIncreasingPathHelper(Vertex<Integer> current, Vertex<Integer> end, Set<Vertex<Integer>> visited) {
+    if (current == end) return true;
+
+    visited.add(current);
+
+    for (Vertex<Integer> neighbor : current.neighbors) {
+      if (!visited.contains(neighbor) && neighbor.data > current.data) {
+        if (hasStrictlyIncreasingPathHelper(neighbor, end, visited) == true) {
+          return true;
+        } 
+      }
+    }
     return false;
   }
 }
