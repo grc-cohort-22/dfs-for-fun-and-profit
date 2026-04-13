@@ -1,3 +1,4 @@
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -18,6 +19,20 @@ public class Practice {
    * @param vertex The starting vertex for the traversal.
    */
   public <T> void printVertexVals(Vertex<T> vertex) {
+    Set<Vertex<?>> seen = new HashSet<>();
+    printVertexVals(vertex, seen);
+  }
+  public <T> void printVertexVals(Vertex<T> vertex, Set<Vertex<?>> visited) {
+    if(vertex == null) return;
+    if(visited.contains(vertex)) return;
+
+    visited.add(vertex);
+
+    System.out.println(vertex.data);
+
+    for(Vertex<?> neighbor: vertex.neighbors){
+      printVertexVals(neighbor, visited);
+    }
   }
 
   /**
@@ -30,7 +45,20 @@ public class Practice {
    * @return A set containing all reachable vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> reachable(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> seen = new HashSet<>();
+    return reachable(vertex, seen);
+  }
+  public <T> Set<Vertex<T>> reachable(Vertex<T> vertex, Set<Vertex<T>> seen) {
+    if(vertex == null) return seen;
+    if(seen.contains(vertex)) return seen;
+
+    seen.add(vertex);
+    
+
+    for(Vertex<T> neighbor: vertex.neighbors){
+      reachable(neighbor, seen);
+    }
+    return seen;
   }
 
   /**
@@ -43,7 +71,25 @@ public class Practice {
    * @return The maximum value of any reachable vertex, or Integer.MIN_VALUE if vertex is null.
    */
   public int max(Vertex<Integer> vertex) {
-    return -1;
+    if (vertex == null) return Integer.MIN_VALUE;
+
+    Set<Vertex<Integer>> seen = new HashSet<>();
+    return maxHelper(vertex, seen);
+  }
+  public int maxHelper(Vertex<Integer> vertex, Set<Vertex<Integer>> seen) {
+    if(vertex == null || seen.contains(vertex)) {
+        return Integer.MIN_VALUE;
+    } 
+
+    seen.add(vertex);
+
+    int maxVal = vertex.data;
+
+    for (Vertex<Integer> neighbor: vertex.neighbors){
+      int neighborMax = maxHelper(neighbor, seen);
+      maxVal = Math.max(maxVal, neighborMax);
+    }
+    return maxVal;
   }
 
   /**
@@ -58,11 +104,28 @@ public class Practice {
    * @return A set containing all reachable leaf vertices, or an empty set if vertex is null.
    */
   public <T> Set<Vertex<T>> leaves(Vertex<T> vertex) {
-    return null;
+    Set<Vertex<T>> seen = new HashSet<>();
+    Set<Vertex<T>> leaves = new HashSet<>();
+    leaves(vertex, seen, leaves);
+    return leaves;
+  }
+  public <T> void leaves(Vertex<T> vertex, Set<Vertex<T>> seen, Set<Vertex<T>> leaves){
+    if(vertex == null) return;
+    if(seen.contains(vertex)) return;
+
+    seen.add(vertex);
+
+    if(vertex.neighbors.isEmpty()){
+      leaves.add(vertex);
+    }else{
+      for(Vertex<T> neighbor: vertex.neighbors){
+        leaves(neighbor, seen, leaves);
+      }
+    }
   }
 
 
-  /**
+  /** 
    * Returns whether all reachable vertices (including the starting vertex) hold
    * odd values. Returns false if at least one reachable vertex (including the starting vertex)
    * holds an even value.
@@ -73,10 +136,29 @@ public class Practice {
    * @return true if all reachable vertices hold odd values, false otherwise
    */
   public boolean allOdd(Vertex<Integer> vertex) {
+    if (vertex == null) return true;
+
+    Set<Vertex<Integer>> seen = new HashSet<>();
+    return allOddHelper(vertex, seen);
+  }
+  private boolean allOddHelper(Vertex<Integer> vertex, Set<Vertex<Integer>> seen) {
+    if (vertex == null || seen.contains(vertex)) {
+        return true;
+    }
+    seen.add(vertex);
+
+    if (vertex.data % 2 == 0) {
+      return false;
+    }
+    for (Vertex<Integer> neighbor : vertex.neighbors) {
+      if (!allOddHelper(neighbor, seen)) {
+        return false;
+      }
+    }
     return true;
   }
 
-  /**
+  /** 
    * Determines whether there exists a strictly increasing path from the given start vertex
    * to the target vertex.
    *
@@ -90,7 +172,30 @@ public class Practice {
    * @return True if a strictly increasing path exists, false otherwise.
    * @throws NullPointerException if either start or end is null.
    */
-  public boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end) {
+ public boolean hasStrictlyIncreasingPath(Vertex<Integer> start, Vertex<Integer> end) {
+    if (start == null || end == null) {
+        throw new NullPointerException();
+    }
+
+    Set<Vertex<Integer>> seen = new HashSet<>();
+    return hasStrictlyIncreasingPath(start, end, seen);
+}
+
+private boolean hasStrictlyIncreasingPath(Vertex<Integer> current,Vertex<Integer> end, Set<Vertex<Integer>> seen) {
+    if (seen.contains(current)) return false;
+    if (current == end) return true;
+    
+
+    seen.add(current);
+
+    for (Vertex<Integer> neighbor : current.neighbors) {
+        if (neighbor.data > current.data) {
+            if (hasStrictlyIncreasingPath(neighbor, end, seen)) {
+                return true;
+            }
+        }
+    }
+
     return false;
-  }
+}
 }
